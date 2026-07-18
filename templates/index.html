@@ -110,18 +110,6 @@
         <div class="error">{{ error }}</div>
     {% endif %}
 
-    {% if nmap_available is not defined or not nmap_available %}
-        <div style="background:#92400e;color:#fff;padding:10px;border-radius:8px;margin-bottom:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;">
-            <div>
-                <strong>Note:</strong> Nmap not found on the host. Scans run in reduced mode (TCP probe only).
-                For full OS/service/vulnerability detection install Nmap and restart the app.
-            </div>
-            <div>
-                <a href="{{ url_for('install_nmap') }}" style="background:#fff;color:#09243a;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:bold;">Install Nmap</a>
-            </div>
-        </div>
-    {% endif %}
-
     {% if results %}
         <p class="meta">Scan completed at {{ scan_time }} &middot; {{ results|length }} host(s) found</p>
 
