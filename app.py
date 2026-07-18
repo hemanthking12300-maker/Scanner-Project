@@ -8,6 +8,7 @@ Run this file, then open http://127.0.0.1:5000 in your browser.
 from flask import Flask, render_template, request
 from scanner import scan_network
 import datetime
+from flask import url_for
 
 app = Flask(__name__)
 
@@ -31,7 +32,15 @@ def index():
                 if not results:
                     error = "No live hosts found in that range. Check the IP/range and try again."
             except Exception as e:
-                error = f"Scan failed: {str(e)}"
+                import logging
+
+                logging.exception('Scan failed')
+                # Provide a concise, user-friendly message instead of exposing
+                # internal exception text (which may include full PATHs).
+                error = (
+                    "Scan failed. The server encountered an internal error while running the scan. "
+                    "If Nmap is not installed on this machine, use the 'Install Nmap' helper."
+                )
 
     return render_template(
         'index.html',
@@ -39,7 +48,14 @@ def index():
         error=error,
         target=target,
         scan_time=scan_time,
+        nmap_available=__import__('scanner').nmap_is_available(),
     )
+
+
+@app.route('/install_nmap')
+def install_nmap():
+    # Simple helper page with instructions and links to install Nmap on Windows
+    return render_template('install.html')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Install Nmap</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background:#0f172a; color:#e2e8f0; padding:30px }
+        .container { max-width:900px; margin:0 auto; }
+        a.button { display:inline-block; padding:10px 16px; background:#38bdf8; color:#04263b; border-radius:8px; text-decoration:none; font-weight:bold }
+        pre { background:#0b1220; padding:12px; border-radius:6px; overflow:auto }
+        .note { color:#fbbf24 }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Install Nmap</h1>
+    <p>To enable full OS/service/vulnerability detection, install Nmap on this machine and restart the scanner app.</p>
+
+    <h3>Download (official)</h3>
+    <p><a class="button" href="https://nmap.org/download.html" target="_blank" rel="noopener">Official Nmap Downloads</a></p>
+
+    <div id="os-note" style="margin-top:18px;color:#a3e635"></div>
+
+    <div id="install-options" style="margin-top:14px">
+        <div class="install-block" data-os="windows">
+            <h4>Quick install (Windows)</h4>
+            <p>Using <strong>winget</strong> (Windows 10/11):</p>
+            <div style="display:flex;gap:8px;align-items:center"><pre id="cmd-winget">winget install -e --id Nmap.Nmap</pre><button class="btn-copy" data-target="cmd-winget">Copy</button></div>
+
+            <p style="margin-top:8px">Using <strong>Chocolatey</strong>:</p>
+            <div style="display:flex;gap:8px;align-items:center"><pre id="cmd-choco">choco install nmap -y</pre><button class="btn-copy" data-target="cmd-choco">Copy</button></div>
+        </div>
+
+        <div class="install-block" data-os="mac">
+            <h4>Quick install (macOS)</h4>
+            <p>Using <strong>Homebrew</strong>:</p>
+            <div style="display:flex;gap:8px;align-items:center"><pre id="cmd-brew">brew install nmap</pre><button class="btn-copy" data-target="cmd-brew">Copy</button></div>
+        </div>
+
+        <div class="install-block" data-os="linux">
+            <h4>Quick install (Linux)</h4>
+            <p>Debian/Ubuntu:</p>
+            <div style="display:flex;gap:8px;align-items:center"><pre id="cmd-apt">sudo apt update && sudo apt install -y nmap</pre><button class="btn-copy" data-target="cmd-apt">Copy</button></div>
+
+            <p style="margin-top:8px">Fedora/CentOS:</p>
+            <div style="display:flex;gap:8px;align-items:center"><pre id="cmd-dnf">sudo dnf install -y nmap</pre><button class="btn-copy" data-target="cmd-dnf">Copy</button></div>
+        </div>
+
+        <div style="margin-top:12px;color:#fbbf24">After installing Nmap, restart this Flask app (stop and start start_scanner.bat or re-run app.py).</div>
+    </div>
+
+    <p style="margin-top:18px"><a href="/" class="button">Back to Scanner</a></p>
+
+    <script>
+        function detectOS() {
+            const ua = navigator.userAgent || navigator.vendor || window.opera || '';
+            if (/windows/i.test(ua) || /Win/.test(navigator.platform)) return 'windows';
+            if (/macintosh|mac os x/i.test(ua) || /Mac/.test(navigator.platform)) return 'mac';
+            if (/linux/i.test(ua) || /X11/.test(navigator.platform)) return 'linux';
+            return 'unknown';
+        }
+
+        function showForOS(os) {
+            document.querySelectorAll('.install-block').forEach(el => {
+                el.style.display = el.getAttribute('data-os') === os ? 'block' : 'none';
+            });
+            const note = document.getElementById('os-note');
+            if (os === 'unknown') {
+                note.textContent = 'Detected OS unknown — choose the appropriate command below.';
+                document.querySelectorAll('.install-block').forEach(el => el.style.display='block');
+            } else {
+                note.textContent = 'Detected OS: ' + os + '. Showing the recommended install command.';
+            }
+        }
+
+        function copyHandler(ev) {
+            const id = ev.currentTarget.getAttribute('data-target');
+            const text = document.getElementById(id).innerText;
+            navigator.clipboard.writeText(text).then(()=>{
+                ev.currentTarget.textContent = 'Copied!';
+                setTimeout(()=> ev.currentTarget.textContent = 'Copy', 1500);
+            }).catch(()=>{
+                alert('Copy failed. Manually select and copy the command.');
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', ()=>{
+            const os = detectOS();
+            showForOS(os);
+            document.querySelectorAll('.btn-copy').forEach(b=>b.addEventListener('click', copyHandler));
+        });
+    </script>
+</div>
+</body>
+</html>
